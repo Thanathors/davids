@@ -53,6 +53,13 @@ function renderMain() {
   if (state.openId != null) renderModal();
 }
 
+// epic rows minimized on this device ("none" is the No epic row)
+const folded = new Set((localStorage.getItem("tickets.folded") || "").split(",").filter(Boolean));
+function setFold(key, on) {
+  on ? folded.add(key) : folded.delete(key);
+  localStorage.setItem("tickets.folded", [...folded].join(","));
+}
+
 function renderBoard(main) {
   const all = tickets().filter((t) => !t.archived && t.type !== "epic");
   const inEpic = all.filter((t) => state.epic === "all" || (state.epic === "none" ? t.epic == null : String(t.epic) === state.epic));
@@ -71,8 +78,10 @@ function renderBoard(main) {
     .filter((l) => l.cols.some((items) => items.length));
   const showLanes = state.epic === "all";
   const mi = STATUSES.findIndex(([s]) => s === state.mobileCol);
-  const cell = (c, items, epic, laneHidden) => `
-      <section class="col ${state.mobileCol === c.s ? "show" : ""} ${laneHidden ? "mhide" : ""}" data-status="${c.s}" data-epic="${epic ?? ""}">
+  const searching = !!state.q.trim();  // a search opens every row, so no match stays out of sight
+  const isFolded = (l) => !searching && folded.has(String(l.epic ?? "none"));
+  const cell = (c, items, epic, laneHidden, fold) => `
+      <section class="col ${state.mobileCol === c.s ? "show" : ""} ${laneHidden ? "mhide" : ""} ${fold ? "folded" : ""}" data-status="${c.s}" data-epic="${epic ?? ""}">
         ${items.map(cardHtml).join("")}</section>`;
   main.innerHTML = `
     <form class="add" id="addForm">
@@ -88,10 +97,11 @@ function renderBoard(main) {
       <h2 class="colhead" data-s="${c.s}">${c.label} <span class="n">${c.items.length}</span>
         ${c.s === "resolved" && c.items.length ? `<button data-archive-resolved title="Move all resolved tickets to the archive">Archive all</button>` : ""}</h2>`).join("")}
       ${!visible.length ? inEpic.length ? noMatchHtml("tickets") : `<div class="empty lane-empty">Nothing here</div>` : showLanes ? lanes.map((l) => `
-      <div class="lane ${l.cols[mi].length ? "" : "mhide"}"
-        ${l.epic != null ? `data-open="${l.epic}" title="Open epic"` : ""}>${esc(l.title)}
+      <div class="lane ${l.cols[mi].length || isFolded(l) ? "" : "mhide"}"
+        ${l.epic != null ? `data-open="${l.epic}" title="Open epic"` : ""}>${searching ? "" : `<button type="button" class="fold"
+        data-fold="${l.epic ?? "none"}" aria-expanded="${!isFolded(l)}" aria-label="${isFolded(l) ? "Expand" : "Minimize"} ${esc(l.title)}">${isFolded(l) ? "▸" : "▾"}</button>`}${esc(l.title)}
         <span class="n">${l.cols.reduce((n, items) => n + items.length, 0)}</span></div>
-      ${cols.map((c, i) => cell(c, l.cols[i], l.epic, !l.cols[mi].length)).join("")}`).join("")
+      ${cols.map((c, i) => cell(c, l.cols[i], l.epic, !l.cols[mi].length, isFolded(l))).join("")}`).join("")
       : cols.map((c) => cell(c, c.items, /^\d+$/.test(state.epic) ? +state.epic : null)).join("")}
     </div>`;
 
@@ -114,9 +124,18 @@ function renderBoard(main) {
     const status = innerWidth <= 720 ? state.mobileCol : "todo";
     const priority = $("#addPrio").value ? +$("#addPrio").value : null;
     $("#addTitle").value = ""; $("#addPrio").value = "";
+    setFold(String(epic ?? "none"), false);  // the new card must be seen
     createTicket({ type: $("#addType").value, title, epic, status, priority });
     $("#addTitle").focus();
   };
+  main.querySelectorAll("[data-fold]").forEach((b) => b.onclick = () => {
+    const key = b.dataset.fold, on = !folded.has(key);
+    setFold(key, on);
+    // a minimized card can't stay selected: a bulk change would hit it unseen
+    if (on) for (const id of state.sel) if (String(byId(id)?.epic ?? "none") === key) state.sel.delete(id);
+    render();
+    $(`#main [data-fold="${key}"]`)?.focus({ preventScroll: true });
+  });
   main.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { state.mobileCol = b.dataset.col; render(); });
   main.querySelector("[data-archive-resolved]")?.addEventListener("click", () => {
     const ids = cols[2].items.map((t) => t.id);

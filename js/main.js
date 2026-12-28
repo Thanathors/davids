@@ -37,7 +37,7 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-freset]"
 $("#settingsBtn").onclick = openSettings;
 document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-open]");
-  if (o && !e.target.closest("[data-restore],[data-delete]")) { if (state.openId != null) commitText(); openTicket(+o.dataset.open); }
+  if (o && !e.target.closest("[data-restore],[data-delete],[data-fold]")) { if (state.openId != null) commitText(); openTicket(+o.dataset.open); }
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && state.drag) { endDrag(false); return; }
