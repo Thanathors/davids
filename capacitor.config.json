@@ -1,0 +1,17 @@
+{
+  "appId": "app.davids",
+  "appName": "David's",
+  "webDir": "www",
+  "backgroundColor": "#12161c",
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": "off",
+      "statsUrl": "",
+      "updateUrl": "",
+      "channelUrl": ""
+    },
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

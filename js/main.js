@@ -69,4 +69,5 @@ refresh();
   const go = new URLSearchParams(location.search).get("go");
   if (go) { history.replaceState(null, "", location.pathname); if (["home", "todo", "notes", "whiteboard", "tickets", "devlog", "apps"].includes(go)) goSection(go); }
 }
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+// (not inside the Android app: its files are on the phone already, and it updates them itself)
+if ("serviceWorker" in navigator && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register("sw.js").catch(() => {});

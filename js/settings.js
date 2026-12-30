@@ -35,6 +35,7 @@ function openSettings() {
     try {
       const remote = await fetchRemote();
       saveCfg();
+      shareWithWidget();
       tk.set(remote);
       close(); render();
     } catch (e) { $("#sErr").textContent = e.message; }

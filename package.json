@@ -1,0 +1,21 @@
+{
+  "name": "davids",
+  "private": true,
+  "nativeVersion": 1,
+  "scripts": {
+    "web": "node scripts/build-web.mjs",
+    "sync": "node scripts/build-web.mjs && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capgo/capacitor-updater": "^9.1.9"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@fontsource/figtree": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.2",
+    "@fontsource/pixelify-sans": "^6.0.1"
+  }
+}

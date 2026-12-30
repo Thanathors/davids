@@ -1,0 +1,61 @@
+package app.davids;
+
+import android.content.Context;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/** Reads todo.json and tickets.json from the private data repo and keeps every item that has a due date. */
+final class Fetcher {
+    private static String get(Context c, String file) throws Exception {
+        String url = "https://api.github.com/repos/" + Store.owner(c) + "/" + Store.repo(c) + "/contents/" + file
+                + "?ref=" + Store.branch(c);
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        h.setConnectTimeout(15000); h.setReadTimeout(20000);
+        h.setRequestProperty("Authorization", "Bearer " + Store.token(c));
+        h.setRequestProperty("Accept", "application/vnd.github.raw+json");
+        int code = h.getResponseCode();
+        if (code == 401 || code == 403) throw new Exception("GitHub rejected the token (" + code + ")");
+        if (code == 404) throw new Exception(file + " not found in " + Store.owner(c) + "/" + Store.repo(c));
+        if (code != 200) throw new Exception("GitHub error " + code);
+        try (InputStream in = h.getInputStream()) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        }
+    }
+
+    /** Fetch and cache. Returns an error message, or null when it worked. */
+    static String refresh(Context c) {
+        if (!Store.configured(c)) return "Not connected yet";
+        try {
+            JSONArray out = new JSONArray();
+            JSONArray tickets = new JSONObject(get(c, "tickets.json")).getJSONArray("tickets");
+            for (int i = 0; i < tickets.length(); i++) {
+                JSONObject t = tickets.getJSONObject(i);
+                if (!t.has("due") || t.isNull("due") || t.optBoolean("archived") || "epic".equals(t.optString("type"))) continue;
+                out.put(new JSONObject().put("title", t.optString("title")).put("due", t.getString("due"))
+                        .put("done", "resolved".equals(t.optString("status"))).put("src", "Ticket"));
+            }
+            JSONArray todos = new JSONObject(get(c, "todo.json")).getJSONArray("items");
+            for (int i = 0; i < todos.length(); i++) {
+                JSONObject t = todos.getJSONObject(i);
+                if (!t.has("due") || t.isNull("due")) continue;
+                out.put(new JSONObject().put("title", t.optString("text")).put("due", t.getString("due"))
+                        .put("done", t.optBoolean("done")).put("src", "To do"));
+            }
+            Store.prefs(c).edit().putString("cache", out.toString())
+                    .putString("status", "Updated " + new java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(new java.util.Date()))
+                    .apply();
+            return null;
+        } catch (Exception e) {
+            String m = e.getMessage() == null ? e.toString() : e.getMessage();
+            Store.prefs(c).edit().putString("status", "Offline or error: " + m).apply();
+            return m;
+        }
+    }
+}

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp"
+    android:background="@drawable/widget_bg">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="8dp">
+        <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="David's" android:textColor="#e0a84a"
+            android:textSize="20sp" android:textStyle="bold" />
+        <TextView android:id="@+id/refresh" android:layout_width="36dp" android:layout_height="36dp"
+            android:gravity="center" android:text="⟳" android:textColor="#97a3b4" android:textSize="20sp"
+            android:contentDescription="Refresh" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical" android:padding="10dp"
+        android:background="@drawable/panel_bg">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="UPCOMING" android:textColor="#97a3b4" android:textSize="11sp"
+            android:letterSpacing="0.1" android:textStyle="bold" android:paddingBottom="4dp" />
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#97a3b4" android:textSize="13sp" android:visibility="gone" />
+        <LinearLayout android:id="@+id/row1" style="@style/Row"><TextView android:id="@+id/d1" style="@style/RowDate" /><TextView android:id="@+id/t1" style="@style/RowText" /></LinearLayout>
+        <LinearLayout android:id="@+id/row2" style="@style/Row"><TextView android:id="@+id/d2" style="@style/RowDate" /><TextView android:id="@+id/t2" style="@style/RowText" /></LinearLayout>
+        <LinearLayout android:id="@+id/row3" style="@style/Row"><TextView android:id="@+id/d3" style="@style/RowDate" /><TextView android:id="@+id/t3" style="@style/RowText" /></LinearLayout>
+        <LinearLayout android:id="@+id/row4" style="@style/Row"><TextView android:id="@+id/d4" style="@style/RowDate" /><TextView android:id="@+id/t4" style="@style/RowText" /></LinearLayout>
+        <LinearLayout android:id="@+id/row5" style="@style/Row"><TextView android:id="@+id/d5" style="@style/RowDate" /><TextView android:id="@+id/t5" style="@style/RowText" /></LinearLayout>
+        <TextView android:id="@+id/more" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#97a3b4" android:textSize="12sp" android:visibility="gone" android:paddingTop="2dp" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
+        android:orientation="horizontal" android:layout_marginTop="8dp">
+        <TextView android:id="@+id/b_todo" style="@style/Tile" android:text="To Do" />
+        <TextView android:id="@+id/b_notes" style="@style/Tile" android:text="Notes" />
+        <TextView android:id="@+id/b_whiteboard" style="@style/Tile" android:text="Whiteboard" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
+        android:orientation="horizontal" android:layout_marginTop="6dp">
+        <TextView android:id="@+id/b_tickets" style="@style/Tile" android:text="Tickets" />
+        <TextView android:id="@+id/b_devlog" style="@style/Tile" android:text="Devlog" />
+        <TextView android:id="@+id/b_apps" style="@style/Tile" android:text="Apps" />
+    </LinearLayout>
+</LinearLayout>
