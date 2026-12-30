@@ -22,6 +22,8 @@ const setVar = (k, v) => document.documentElement.style.setProperty(k, v);
 const cfg = JSON.parse(localStorage.getItem("tickets.cfg") || "{}");
 cfg.branch ||= "main"; cfg.path ||= "tickets.json"; cfg.api ||= "https://api.github.com";
 const saveCfg = () => localStorage.setItem("tickets.cfg", JSON.stringify(cfg));
+// the data repo was renamed: move devices that still have the old name saved
+if (cfg.owner?.toLowerCase() === "thanathors" && cfg.repo === "tickets") { cfg.repo = "davids-data"; saveCfg(); }
 const configured = () => cfg.owner && cfg.repo && cfg.token;
 
 // ============ GitHub contents API ============

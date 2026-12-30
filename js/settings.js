@@ -8,7 +8,7 @@ function openSettings() {
       <div style="display:flex;align-items:center"><b>Settings</b><div class="spacer"></div><button id="closeBtn">✕</button></div>
       <p class="muted">Saved on this device only. Tickets live in <code>${esc(cfg.path)}</code> in your private GitHub repo.</p>
       <label class="f">GitHub username</label><input class="full" type="text" id="sOwner" value="${esc(cfg.owner || "")}" autocapitalize="off" autocorrect="off">
-      <label class="f">Data repository</label><input class="full" type="text" id="sRepo" value="${esc(cfg.repo || "tickets")}" autocapitalize="off" autocorrect="off">
+      <label class="f">Data repository</label><input class="full" type="text" id="sRepo" value="${esc(cfg.repo || "davids-data")}" autocapitalize="off" autocorrect="off">
       <label class="f">Personal access token <span class="muted">(fine-grained, this repo only, Contents: read &amp; write)</span></label>
       <input class="full" type="password" id="sToken" value="${esc(cfg.token || "")}" autocomplete="off">
       <details style="margin-top:10px"><summary class="muted">Advanced</summary>
