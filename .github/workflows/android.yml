@@ -41,7 +41,7 @@ jobs:
           build=$(git rev-list --count HEAD)
           (cd www && zip -qr "../bundle-$build.zip" .)
           cp android/app/build/outputs/apk/release/app-release.apk davids.apk
-          node -e 'const b=+process.argv[1]; console.log(JSON.stringify({build:b, bundle:`bundle-${b}.zip`, nativeVersion:require("./package.json").nativeVersion}))' "$build" > version.json
+          node -e 'const b=+process.argv[1]; console.log(JSON.stringify({build:b, bundle:`bundle-${b}.zip`, checksum:process.argv[2], nativeVersion:require("./package.json").nativeVersion}))' "$build" "$(sha256sum "bundle-$build.zip" | cut -d" " -f1)" > version.json   # the updater refuses a download without it
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "David's app" --notes "Install davids.apk. The app updates its own files after that."
           gh release upload latest "bundle-$build.zip" davids.apk --clobber
           gh release upload latest version.json --clobber   # last, so it never points at a missing file

@@ -32,26 +32,28 @@ function openLink(url) {
 // Newer app files are downloaded in the background and used at the next launch.
 // A change under android/ can't arrive that way: offer the new APK instead.
 let updating = false, offeredApk = false;
+let updateNote = "";  // what the last check did, shown in Settings
 async function checkForUpdate() {
   if (updating) return;
   updating = true;
   try {
     const { App, CapacitorHttp, CapacitorUpdater } = Capacitor.Plugins;
     const r = await CapacitorHttp.get({ url: RELEASE + "version.json", headers: { "Cache-Control": "no-cache" } });
-    if (r.status !== 200) return;
+    if (r.status !== 200) { updateNote = `update check failed (${r.status})`; return; }
     const latest = typeof r.data === "string" ? JSON.parse(r.data) : r.data;
     const installed = Number((await App.getInfo()).build);
     if (latest.nativeVersion > installed) {
       if (!offeredApk) { offeredApk = true; if (confirm("A new version of the app is ready. Download it now?")) location.href = RELEASE + "davids.apk"; }
       return;
     }
-    if (latest.build <= window.APP_BUILD) return;
+    if (latest.build <= window.APP_BUILD) { updateNote = "up to date"; return; }
     const version = String(latest.build);
     const { bundles } = await CapacitorUpdater.list();
     const bundle = bundles.find((b) => b.version === version && b.status !== "error")
-      || await CapacitorUpdater.download({ url: RELEASE + latest.bundle, version });
+      || await CapacitorUpdater.download({ url: RELEASE + latest.bundle, version, checksum: latest.checksum });
     await CapacitorUpdater.next({ id: bundle.id });
-  } catch (e) { console.log("update check:", e.message); }
+    updateNote = `build ${version} is downloaded: restart the app`;
+  } catch (e) { updateNote = "update failed: " + e.message; }
   finally { updating = false; }
 }
 
