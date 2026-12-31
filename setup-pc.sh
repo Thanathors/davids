@@ -9,17 +9,19 @@ if python -c "" 2>/dev/null; then PY=python
 elif py -3 -c "" 2>/dev/null; then PY="py -3"
 else echo "Install Python 3 first: https://www.python.org/downloads/ (tick 'Add to PATH')"; exit 1; fi
 
+# everything goes in G:\Claude when that folder exists, else in the user folder
+BASE=~; [ -d /g/Claude ] && BASE=/g/Claude
 for pair in claude-shared:claude-shared tickets:davids-data; do
   repo=${pair%:*}; name=${pair#*:}   # local folder : GitHub repo
-  if [ -d ~/$repo/.git ]; then
-    echo "Updating ~/$repo"; git -C ~/$repo pull --ff-only -q
+  if [ -d $BASE/$repo/.git ]; then
+    echo "Updating $BASE/$repo"; git -C $BASE/$repo pull --ff-only -q
   else
-    echo "Getting ~/$repo (sign in to GitHub if asked)"; git clone -q https://github.com/Thanathors/$name.git ~/$repo
+    echo "Getting $BASE/$repo (sign in to GitHub if asked)"; git clone -q https://github.com/Thanathors/$name.git $BASE/$repo
   fi
-  git -C ~/$repo config user.name "Thanathors"
-  git -C ~/$repo config user.email "Thanathors@users.noreply.github.com"
+  git -C $BASE/$repo config user.name "Thanathors"
+  git -C $BASE/$repo config user.email "Thanathors@users.noreply.github.com"
 done
 
-$PY ~/claude-shared/setup.py
-echo; echo "Your tickets:"; $PY ~/tickets/tickets.py list
+$PY $BASE/claude-shared/setup.py
+echo; echo "Your tickets:"; $PY $BASE/tickets/tickets.py list
 echo; echo "All set. Restart Claude, then say \"sync\" whenever you switch PCs."
