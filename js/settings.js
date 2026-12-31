@@ -15,6 +15,7 @@ function openSettings() {
         <label class="f">Branch</label><input class="full" type="text" id="sBranch" value="${esc(cfg.branch)}">
         <label class="f">API URL</label><input class="full" type="text" id="sApi" value="${esc(cfg.api)}">
       </details>
+      ${window.APP_BUILD ? `<p class="muted">App build ${window.APP_BUILD}</p>` : ""}
       <div class="err" id="sErr"></div>
       <footer><button class="danger" id="sForget" title="Remove the token and cached tickets, to-dos, devlog and apps from this device">Sign out</button>
         <div class="spacer"></div><button class="primary" id="sSave">Save &amp; connect</button></footer>
