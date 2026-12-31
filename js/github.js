@@ -35,23 +35,60 @@ function b64decode(b64) {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 function b64encode(str) {
-  const bytes = new TextEncoder().encode(str);
+  return toB64(new TextEncoder().encode(str));
+}
+
+// ============ encryption (same format in vault.py of the data repo and Fetcher.java) ============
+// With a data key in Settings, every file is saved as "DAVIDS1:" + base64(12-byte nonce + AES-256-GCM ciphertext).
+// Plain files can still be read, so a repo that isn't encrypted (yet) works too.
+const SEALED = "DAVIDS1:";
+const validKey = (key) => /^[\w-]{43}$/.test(key);  // 32 bytes, base64url
+const toBytes = (b64) => Uint8Array.from(atob(b64.replace(/\s/g, "").replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+function toB64(bytes) {
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 }
+const aesKey = () => crypto.subtle.importKey("raw", toBytes(cfg.key), "AES-GCM", false, ["encrypt", "decrypt"]);
+async function seal(text) {
+  if (!cfg.key) return text;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(), new TextEncoder().encode(text)));
+  const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+  return SEALED + toB64(all) + "\n";
+}
+async function unseal(text) {
+  if (!text.startsWith(SEALED)) return text;
+  if (!cfg.key) throw new Error("The data is encrypted — add the data key in Settings");
+  const all = toBytes(text.slice(SEALED.length));
+  try {
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.subarray(0, 12) }, await aesKey(), all.subarray(12)));
+  } catch { throw new Error("The data key doesn't match — check Settings"); }
+}
 
-async function fetchRemote(path) {
+// A file as { text, sha }, or null when it isn't in the repo.
+async function fetchFile(path) {
   const r = await fetch(`${fileUrl(path)}?ref=${encodeURIComponent(cfg.branch)}`, { headers: headers(), cache: "no-store" });
-  if (r.status === 404) return { data: null, sha: null };  // not made yet: each file fills in its own empty shape
+  if (r.status === 404) {
+    // GitHub also says 404 when the repo is gone or the token can't see it: that must not pass for an empty file
+    const repo = await fetch(fileUrl("").replace(/\/contents\/$/, ""), { headers: headers(), cache: "no-store" });
+    if (!repo.ok) throw new Error("Can't reach the data repository — check its name and the token in Settings");
+    return null;
+  }
   if (r.status === 401) throw new Error("GitHub rejected the token — check Settings");
   if (!r.ok) throw new Error(`GitHub error ${r.status}`);
   const j = await r.json();
-  return { data: JSON.parse(b64decode(j.content)), sha: j.sha };
+  return { text: await unseal(b64decode(j.content)), sha: j.sha };
+}
+
+async function fetchRemote(path) {
+  const f = await fetchFile(path);
+  return f ? { data: JSON.parse(f.text), sha: f.sha } : { data: null, sha: null };  // not made yet: each file fills in its own empty shape
 }
 
 async function pushRemote(text, sha, message, path) {
-  const body = { message, content: b64encode(text), branch: cfg.branch };
+  // commit messages name tickets and to-dos: with a key they say nothing
+  const body = { message: cfg.key ? "Update" : message, content: b64encode(await seal(text)), branch: cfg.branch };
   if (sha) body.sha = sha;
   const r = await fetch(fileUrl(path), { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (r.status === 409 || r.status === 422) { const e = new Error("conflict"); e.conflict = true; throw e; }

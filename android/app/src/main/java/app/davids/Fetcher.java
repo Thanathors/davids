@@ -1,12 +1,17 @@
 package app.davids;
 
 import android.content.Context;
+import android.util.Base64;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.GeneralSecurityException;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 
 /** Reads todo.json and tickets.json from the private data repo and keeps every item that has a due date. */
 final class Fetcher {
@@ -25,8 +30,19 @@ final class Fetcher {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192]; int n;
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            return out.toString("UTF-8");
+            return unseal(out.toString("UTF-8"), Store.key(c));
         }
+    }
+
+    /** Same format as js/github.js: "DAVIDS1:" + base64(12-byte nonce + AES-GCM ciphertext). Plain files pass through. */
+    private static String unseal(String text, String key) throws Exception {
+        if (!text.startsWith("DAVIDS1:")) return text;
+        if (key.isEmpty()) throw new Exception("The data key is missing: open the app's Settings");
+        byte[] all = Base64.decode(text.substring(8), Base64.DEFAULT);
+        Cipher aes = Cipher.getInstance("AES/GCM/NoPadding");
+        aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec(Base64.decode(key, Base64.URL_SAFE), "AES"), new GCMParameterSpec(128, all, 0, 12));
+        try { return new String(aes.doFinal(all, 12, all.length - 12), "UTF-8"); }
+        catch (GeneralSecurityException e) { throw new Exception("The data key doesn't match"); }
     }
 
     /** Fetch and cache. Returns an error message, or null when it worked. */

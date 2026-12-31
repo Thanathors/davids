@@ -14,7 +14,8 @@ public class WidgetBridge extends Plugin {
         android.content.Context c = getContext();
         if (call.getString("token", "").isEmpty()) Store.prefs(c).edit().clear().apply();
         else Store.prefs(c).edit().putString("owner", call.getString("owner", "")).putString("repo", call.getString("repo", ""))
-                .putString("branch", call.getString("branch", "main")).putString("token", call.getString("token", "")).apply();
+                .putString("branch", call.getString("branch", "main")).putString("token", call.getString("token", ""))
+                .putString("key", call.getString("key", "")).apply();
         HomeWidget.drawAll(c);
         HomeWidget.refreshAsync(c, null);
         call.resolve();

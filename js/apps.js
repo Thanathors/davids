@@ -3,15 +3,11 @@
 
 // ============ apps ============
 // Small standalone pages kept in the private data repo, like the tickets: apps/apps.json lists them,
-// each is an .html in apps/. They load with the token and show in a frame. To add one: drop the .html
-// in apps/ of the data repo and list it in apps/apps.json. "fill": true gives it the whole screen on a
+// each is an .html in apps/. They load with the token and show in a frame. To add or edit one: vault.py get / put
+// in the data repo (the files are encrypted), and list it in apps/apps.json. "fill": true gives it the whole screen on a
 // phone (the page then gets data-fill on <html> and lays itself out to the frame's height).
 async function fetchText(path) {
-  const r = await fetch(`${fileUrl(path)}?ref=${encodeURIComponent(cfg.branch)}`, { headers: headers(), cache: "no-store" });
-  if (r.status === 404) return null;
-  if (r.status === 401) throw new Error("GitHub rejected the token — check Settings");
-  if (!r.ok) throw new Error(`GitHub error ${r.status}`);
-  return b64decode((await r.json()).content);
+  return (await fetchFile(path))?.text ?? null;
 }
 const appsDir = () => cfg.path.replace(/[^/]*$/, "apps/");
 // Zen Garden was removed: clear what it saved on this device.

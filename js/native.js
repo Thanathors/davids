@@ -8,7 +8,7 @@ const RELEASE = "https://github.com/Thanathors/davids/releases/download/latest/"
 // hand the GitHub settings to the home screen widget (an empty token clears it)
 function shareWithWidget() {
   if (!isApp) return;
-  Capacitor.Plugins.WidgetBridge.set({ owner: cfg.owner || "", repo: cfg.repo || "", branch: cfg.branch, token: cfg.token || "" });
+  Capacitor.Plugins.WidgetBridge.set({ owner: cfg.owner || "", repo: cfg.repo || "", branch: cfg.branch, token: cfg.token || "", key: cfg.key || "" });
 }
 
 // the phone's back button: close what is on top, then go Home, then leave the app

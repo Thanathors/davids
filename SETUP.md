@@ -4,7 +4,7 @@ Two GitHub repos:
 
 | Repo | Visibility | Holds |
 |---|---|---|
-| `davids-data` | **private** | `tickets.json`, `todo.json` (To Do tab), `notes.json` (Notes tab), `devlog.json`, `apps/` (Apps tab pages), `tickets.py`, `todo.py` (your data, from `C:\Users\dlarouche\tickets`) |
+| `davids-data` | **private** | `tickets.json`, `todo.json` (To Do tab), `notes.json` (Notes tab), `devlog.json`, `apps/` (Apps tab pages), `tickets.py`, `todo.py`, `vault.py` (your data, from `C:\Users\dlarouche\tickets`) |
 | `davids` | public | `index.html`, `js/` (the app's code, one file per section), `manifest.webmanifest`, `sw.js` (offline), icons (the app shell, no data) |
 
 The app repo is public only because GitHub Pages is free for public repos. It holds no tickets, to-dos, notes, devlog or apps: everything shown comes from the private repo through each device's own token.
@@ -51,6 +51,17 @@ After a minute it's at `https://YOUR_USERNAME.github.io/davids/`.
 **Claude on the personal PC:**
 
 Run `setup-pc.sh` in Git Bash (see the top of that file). It gets `~/tickets` and `~/claude-shared`, and links the `/ticket` and `/todo` skills.
+
+## 5. Encryption
+
+The data files can be encrypted with one data key, so the repo alone shows nothing (its older history stays readable). Each device keeps the key next to its token.
+
+1. On a PC with the clone: `python vault.py newkey` makes `davids.key` in the folder that holds the clone. Copy the key to a password manager: **if every copy is lost, the data is lost**.
+2. `python vault.py encrypt` encrypts everything and pushes. `python vault.py decrypt` undoes it.
+3. First device: ⚙ → **Data key** → **Save & connect**. Then **Copy connection code** gives one code (repository, token, key) to paste in ⚙ on the others. Treat it like a password.
+4. Other PCs: put the same `davids.key` in the folder that holds the clone, and `python -m pip install cryptography`.
+
+To edit a mini app: `python vault.py get apps/snake.html <somewhere>/snake.html`, edit it, then `python vault.py put <somewhere>/snake.html apps/snake.html`.
 
 ## Notes
 

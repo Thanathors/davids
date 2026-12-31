@@ -35,6 +35,9 @@ class H(BaseHTTPRequestHandler):
         if p == "/__file":  # test hook: raw file
             return self.send(200, FILES.get("tickets.json", b""))
         f = self.path_of()
+        if f is None and p.startswith("/repos/"):  # the repo itself (one named "gone" doesn't exist)
+            return self.send(404 if p.endswith("/gone") else 200, b"{}")
+        if "/gone/" in p: return self.send(404, b"{}")
         if f is None:
             name = {"/": "index.html"}.get(p, p.lstrip("/"))
             fp = HERE / name
