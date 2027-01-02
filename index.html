@@ -15,10 +15,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-  /* Pixelify Sans' own c and C are an o with a thin slit; this file has just those two letters with a wider opening
-     (made by fonts/make_c.py, under the font's license in fonts/OFL.txt). Every other letter comes from Pixelify Sans. */
+  /* Some of Pixelify Sans' letters are hard to read (c, C and e look closed; 2, 5 and Z look like an S; 0 like O).
+     This file has just those, redrawn, with their accented forms (made by fonts/make_c.py, under the font's license
+     in fonts/OFL.txt). Everything else comes from Pixelify Sans. */
   @font-face { font-family: "Pixel Open C"; src: url(fonts/pixel-open-c.woff2) format("woff2"); font-weight: 700;
-    font-display: swap; unicode-range: U+0043, U+0063; }
+    font-display: swap; unicode-range: U+0030, U+0032, U+0035, U+0043, U+005A, U+0063, U+0065, U+00C7, U+00E7, U+00E8, U+00E9, U+00EA, U+00EB, U+0106, U+0107, U+0108, U+0109, U+010A, U+010B, U+010C, U+010D, U+0113, U+0115, U+0117, U+0119, U+011B, U+0179, U+017B, U+017D; }
   /* Slate-and-gold inventory look, shared with the BestProjectEver devlog. */
   :root {
     --bg: #eef1f4; --surface: #ffffff; --cell: #dfe5ec; --line: #c6cfda; --text: #1c2430; --muted: #5b6778;
